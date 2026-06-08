@@ -1,0 +1,25 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+  background: #f7f4ef;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background:
+    linear-gradient(180deg, rgba(229, 243, 234, 0.7), rgba(247, 244, 239, 0) 320px),
+    #f7f4ef;
+  color: #17202a;
+}
+
+textarea,
+button {
+  font: inherit;
+}
