@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { analyzeResumeWithLLM, normalizeInputForAnalysis } from "@/lib/llm-analyzer";
-import { analyzeResumeWithAgent } from "@/lib/mock-analyzer";
+import { analyzeResumeSummaryWithAgent } from "@/lib/mock-analyzer";
 import type { AnalyzeRequest } from "@/lib/types";
 
 const MAX_BODY_SIZE = 10 * 1024 * 1024; // 10MB
@@ -93,10 +93,10 @@ export async function POST(request: Request) {
       }
     } catch (error) {
       fallbackReason = error instanceof Error ? error.message : "unknown-llm-error";
-      console.error("LLM analyze failed, falling back to local mock result. Reason:", fallbackReason);
+      console.error("LLM summary analyze failed, falling back to local mock result. Reason:", fallbackReason);
     }
 
-    const result = await analyzeResumeWithAgent(input);
+    const result = await analyzeResumeSummaryWithAgent(input);
 
     return NextResponse.json(result, {
       headers: {
@@ -104,7 +104,10 @@ export async function POST(request: Request) {
         "x-analyze-fallback-reason": encodeURIComponent(fallbackReason.slice(0, 300))
       }
     });
-  } catch {
-    return NextResponse.json({ message: "分析失败，请稍后重试。" }, { status: 500 });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "分析失败，请稍后重试。";
+    console.error("Analyze API failed:", message);
+
+    return NextResponse.json({ message }, { status: 500 });
   }
 }

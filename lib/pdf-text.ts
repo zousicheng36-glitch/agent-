@@ -1,4 +1,5 @@
 import { PDFParse } from "pdf-parse";
+import { pathToFileURL } from "node:url";
 
 function dataUrlToBuffer(dataUrl: string) {
   const base64 = dataUrl.includes(",") ? dataUrl.split(",")[1] : dataUrl;
@@ -6,6 +7,8 @@ function dataUrlToBuffer(dataUrl: string) {
 }
 
 export async function extractPdfTextFromDataUrl(dataUrl: string) {
+  PDFParse.setWorker(pathToFileURL(`${process.cwd()}/node_modules/pdf-parse/dist/pdf-parse/cjs/pdf.worker.mjs`).toString());
+
   const parser = new PDFParse({ data: dataUrlToBuffer(dataUrl) });
 
   try {
